@@ -1,0 +1,23 @@
+#!/usr/bin/env sh
+set -e
+DIR="$(cd "$(dirname "$0")" && pwd)"
+WRAPPER_DIR="$DIR/gradle/wrapper"
+JAR="$WRAPPER_DIR/gradle-wrapper.jar"
+
+if [ ! -f "$JAR" ]; then
+  echo "gradle-wrapper.jar missing, downloading..."
+  mkdir -p "$WRAPPER_DIR"
+  # Gradle wrapper jar is included in the Gradle distribution; easiest fetch from Gradle GitHub raw is messy.
+  # Fetch from Maven Central (gradle-wrapper artifact)
+  URL="https://repo1.maven.org/maven2/org/gradle/gradle-wrapper/8.7/gradle-wrapper-8.7.jar"
+  if command -v curl >/dev/null 2>&1; then
+    curl -L "$URL" -o "$JAR"
+  elif command -v wget >/dev/null 2>&1; then
+    wget -O "$JAR" "$URL"
+  else
+    echo "Neither curl nor wget available to download gradle-wrapper.jar"
+    exit 1
+  fi
+fi
+
+exec java -classpath "$JAR" org.gradle.wrapper.GradleWrapperMain "$@"
